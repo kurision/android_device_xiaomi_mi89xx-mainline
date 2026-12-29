@@ -29,7 +29,7 @@ BOARD_KERNEL_CMDLINE := \
 
 ifneq ($(TARGET_LK2ND_PLATFORM),)
 BOARD_KERNEL_CMDLINE += \
-    lk2nd.pass-ramoops=zap
+    lk2nd.pass-ramoops
 endif
 
 BOARD_KERNEL_CMDLINE += \

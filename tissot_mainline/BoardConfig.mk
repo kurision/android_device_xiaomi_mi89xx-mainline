@@ -9,7 +9,10 @@ include device/xiaomi/mi89xx-mainline/BoardConfig.mk
 # A/B
 AB_OTA_PARTITIONS := \
     boot \
-    system
+    product \
+    system \
+    system_ext \
+    vendor
 
 # Boot parameters
 BOARD_KERNEL_CMDLINE += \
@@ -34,8 +37,12 @@ TARGET_KERNEL_CONFIG_EXT := \
     kernel/mainline/configs/fragments/common.config \
     kernel/mainline/configs/fragments/y/fbcon.config \
     kernel/mainline/configs/fragments/n/disable-clang-hardening-features.config \
-    kernel/mainline/configs/fragments/n/faster-build-time.config
-TARGET_KERNEL_SOURCE := kernel/mainline/msm8953-mainline
+    kernel/mainline/configs/fragments/n/faster-build-time.config \
+    $(TARGET_DEVICE_PATH)/kconfigs/memory.config \
+    $(TARGET_DEVICE_PATH)/kconfigs/performance.config
+TARGET_KERNEL_SOURCE ?= kernel/mainline/msm8953-mainline
+# From ACK android17-6.18 gki/aarch64/afdo (7b700d27f15e)
+TARGET_KERNEL_CLANG_AUTOFDO_PROFILE := $(TARGET_DEVICE_PATH)/afdo/kernel.afdo
 
 # Kernel modules
 BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD := \
@@ -43,8 +50,10 @@ BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD := \
     $(strip $(shell cat $(DEVICE_PATH)/mi8953_a/modprobe/mainline/modules.load.basic)) \
     $(strip $(shell cat $(DEVICE_PATH)/mi8953_a/modprobe/mainline/modules.load.drm)) \
     $(strip $(shell cat $(DEVICE_PATH)/mi8953_a/modprobe/mainline/modules.load.touchscreen))
+# ledtrig-timer: lets the light HAL blink the notification LED
 BOARD_VENDOR_KERNEL_MODULES_LOAD := \
-    $(BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD)
+    $(BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD) \
+    ledtrig-timer.ko
 RECOVERY_KERNEL_MODULES := \
     $(BOARD_RECOVERY_RAMDISK_KERNEL_MODULES_LOAD)
 TARGET_AUTO_COLLECT_KERNEL_MODULE_DEPS := true
@@ -54,8 +63,40 @@ TARGET_OTA_ASSERT_DEVICE := tissot_mainline
 
 # Partitions
 BOARD_BOOTIMAGE_PARTITION_SIZE := 67108864
-BOARD_SYSTEMIMAGE_EXTFS_INODE_COUNT := -1
-BOARD_SYSTEMIMAGE_PARTITION_SIZE := 3221225472
+BOARD_SUPER_PARTITION_SIZE := 6504316928 # 12703744 sectors, 6203 MiB
+BOARD_SUPER_PARTITION_GROUPS := xiaomi_dynamic_partitions
+# Virtual A/B keeps one real slot in super, so the group may take all of
+# super except the LP metadata (3 slots x 64 KiB, x2 copies, plus geometry
+# and the 4 KiB reserved area): leave 4 MiB.
+BOARD_XIAOMI_DYNAMIC_PARTITIONS_SIZE := 6500122624 # super - 4 MiB
+BOARD_XIAOMI_DYNAMIC_PARTITIONS_PARTITION_LIST := \
+    product \
+    system \
+    system_ext \
+    vendor
+
+# Build super.img (sparse) next to the other images, for the first flash
+# after repartitioning and for lpdump checks.
+BOARD_BUILD_SUPER_IMAGE_BY_DEFAULT := true
+
+BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_SYSTEMIMAGE_FILE_SYSTEM_TYPE := ext4
+
+# Leave room in the logical images for GApps flashed afterwards, with
+# LineageOS's common sizes (90 MiB in system and system_ext, where
+# MindTheGapps puts its framework apps and addon.d). Product keeps the
+# 1.5 GiB this device has used so far, above the common 1.1 GiB for
+# Virtual A/B. Don't share duplicate ext4 blocks: that makes the image
+# read-only to recovery and to flashed packages.
+BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE := 1610612736
+include vendor/lineage/config/BoardConfigReservedSize.mk
+BOARD_EXT4_SHARE_DUP_BLOCKS := false
+BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+
+TARGET_COPY_OUT_PRODUCT := product
+TARGET_COPY_OUT_SYSTEM_EXT := system_ext
+TARGET_COPY_OUT_VENDOR := vendor
 
 BOARD_USES_METADATA_PARTITION := true
 
