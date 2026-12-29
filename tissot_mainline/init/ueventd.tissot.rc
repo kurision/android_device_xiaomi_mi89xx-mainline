@@ -10,3 +10,8 @@ import /vendor/etc/ueventd.mi8953_a.rc
 
 # Infrared LED
 /dev/lirc0	0660	system	system
+
+# Create device nodes while modules load. With one thread, the mount of /data
+# waits 8 s for its node behind the events of the sound and modem drivers.
+parallel_ueventd_main_loop enabled
+parallel_ueventd_main_loop_max_workers 4

@@ -18,6 +18,10 @@ AB_OTA_PARTITIONS := \
 BOARD_KERNEL_CMDLINE += \
     androidboot.hardware=tissot
 
+# The kernel waits for each message to be sent to a serial console, which costs
+# many seconds during boot. The messages are still in dmesg and pstore.
+BOARD_KERNEL_CMDLINE := $(filter-out console=ttyMSM%,$(BOARD_KERNEL_CMDLINE))
+
 # Bootloader
 TARGET_LK2ND_MAKE_FLAGS += ANDROID_USES_RECOVERY_AS_BOOT=1
 
