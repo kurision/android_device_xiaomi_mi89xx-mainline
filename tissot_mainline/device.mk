@@ -99,6 +99,17 @@ PRODUCT_SYSTEM_PROPERTIES += \
     dalvik.vm.background-dex2oat-cpu-set=0,1 \
     dalvik.vm.background-dex2oat-threads=2
 
+# Keep a few app processes ready, so that opening an app does not wait for a fork.
+PRODUCT_SYSTEM_PROPERTIES += \
+    dalvik.vm.usap_pool_enabled=true
+
+# Let apps read and write shared storage without a detour through MediaProvider
+PRODUCT_PRODUCT_PROPERTIES += persist.sys.fuse.passthrough.enable=true
+
+# Load the gralloc mapper once in zygote instead of in every app. The name is
+# the suffix of the mapper library, see Gralloc5Mapper::preload().
+PRODUCT_SYSTEM_PROPERTIES += ro.ui.gralloc5_mapper_suffix=minigbm_upstream
+
 # The display controller cannot scale. Without this, one scaled layer fails the
 # whole test commit and every layer falls back to the GPU.
 PRODUCT_VENDOR_PROPERTIES += vendor.hwc.drm.scale_with_gpu=1
