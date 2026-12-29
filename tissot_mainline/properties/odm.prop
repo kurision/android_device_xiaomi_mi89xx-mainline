@@ -22,3 +22,8 @@ vendor.camera.device.ov12a10.focus_far=160
 vendor.camera.device.ov12a10.focus_near=780
 vendor.camera.device.ov13880.focus_far=240
 vendor.camera.device.ov13880.focus_near=810
+# Mean of the stock camera's colour correction matrices for its light sources
+# (chromatix of the ov12a10_arc, ov13880_arc and s5k5e8_ofilm modules).
+vendor.camera.device.ov12a10.color_matrix=1723,-817,94,-153,1359,-206,-22,-858,1880
+vendor.camera.device.ov13880.color_matrix=2107,-877,-230,-287,1835,-548,-170,-693,1863
+vendor.camera.device.s5k5e8yx.color_matrix=2027,-1229,202,-335,1462,-127,-91,-1049,2140

@@ -6,4 +6,12 @@
 <resources>
     <!-- The tele camera -->
     <bool name="config_enableAuxCameras">true</bool>
+
+    <!-- On top of what the frame rate ranges say, which are per camera: slow
+         motion is 720p on the main camera, and the front one has no 60 fps
+         at 1080p. -->
+    <string-array name="config_additionalVideoConfigurations">
+        <item>0</item> <item>hd</item> <item>120</item>
+        <item>1</item> <item>fhd</item> <item>-60</item>
+    </string-array>
 </resources>
