@@ -4,3 +4,25 @@
 #
 
 import /vendor/etc/init/hw/init.mi8953_a.rc
+
+# The first Venus probe can precede the modem firmware mount.
+on post-fs
+    write /sys/bus/platform/drivers_probe 1d00000.venus
+    # Let the sensors HAL create its IIO timer trigger.
+    chown system system /config/iio/triggers/hrtimer
+
+on property:sys.boot_completed=1
+    write /dev/cpuset/background/cpus 0-3
+    write /proc/sys/vm/swappiness 100
+    # Restart when a task is stuck for two minutes (init.rc sets the timeout to 0).
+    write /proc/sys/kernel/hung_task_timeout_secs 120
+    write /proc/sys/kernel/hung_task_panic 1
+
+# Hardware watchdog, off by default: setprop persist.vendor.tissot.watchdog 1
+service watchdogd /system/bin/watchdogd 10 20
+    user root
+    disabled
+    seclabel u:r:watchdogd:s0
+
+on property:sys.boot_completed=1 && property:persist.vendor.tissot.watchdog=1
+    start watchdogd

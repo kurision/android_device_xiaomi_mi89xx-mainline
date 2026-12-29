@@ -4,3 +4,6 @@
 #
 
 import /vendor/etc/ueventd.mi8953_a.rc
+
+# IIO timer trigger used by the sensors HAL
+/sys/bus/iio/devices/trigger*	sampling_frequency	0660	system	system

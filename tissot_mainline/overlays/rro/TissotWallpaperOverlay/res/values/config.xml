@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- The MSM8953 display controller cannot scale. A zoomed wallpaper forces
+         the wallpaper and the layers next to it through the GPU every frame. -->
+    <item name="config_wallpaperMaxScale" format="float" type="dimen">1.0</item>
+</resources>

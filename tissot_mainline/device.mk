@@ -5,6 +5,43 @@
 
 TARGET_DEVICE_PATH := device/xiaomi/mi89xx-mainline/tissot_mainline
 
+# Thermal
+TARGET_THERMAL_HAL := linaro-libpm
+PRODUCT_COPY_FILES += \
+    $(TARGET_DEVICE_PATH)/configs/thermal.json:$(TARGET_COPY_OUT_VENDOR)/etc/thermal.json
+
+TARGET_SUPPORTS_SUSPEND := true
+
+# Power
+TARGET_POWER_HAL := perfmgr-lineage
+PRODUCT_PACKAGES += \
+    TissotApertureOverlay \
+    TissotAutoBrightnessOverlay \
+    TissotDoubleTapOverlay \
+    TissotPowerProfileOverlay \
+    TissotWallpaperOverlay
+
+# Dexpreopt: compile apps in the ROM instead of only verifying them
+PRODUCT_DEX_PREOPT_DEFAULT_COMPILER_FILTER := speed
+
+# Media (Venus hardware codecs)
+TARGET_MEDIA_C2_HAL := v4l2_codec2
+TARGET_V4L2_CODEC2_USE_EXAMPLE_CONFIGURATION := false
+PRODUCT_COPY_FILES += \
+    $(TARGET_DEVICE_PATH)/configs/media_codecs_c2.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_c2.xml \
+    $(TARGET_DEVICE_PATH)/configs/media_profiles.xml:$(TARGET_COPY_OUT_ODM)/etc/media_profiles_V1_0.xml
+
+PRODUCT_VENDOR_PROPERTIES += \
+    debug.stagefright.c2-poolmask=0xf50000 \
+    ro.vendor.v4l2_codec2.decode_concurrent_instances=8 \
+    ro.vendor.v4l2_codec2.decoder.supported.h264=true \
+    ro.vendor.v4l2_codec2.decoder.supported.hevc=true \
+    ro.vendor.v4l2_codec2.decoder.supported.vp8=true \
+    ro.vendor.v4l2_codec2.decoder.supported.vp9=true \
+    ro.vendor.v4l2_codec2.encode_concurrent_instances=4 \
+    ro.vendor.v4l2_codec2.encoder.supported.h264=true \
+    ro.vendor.v4l2_codec2.encoder.supported.vp8=true
+
 # Inherit from parent
 $(call inherit-product, device/xiaomi/mi89xx-mainline/device.mk)
 
@@ -14,6 +51,15 @@ AB_OTA_POSTINSTALL_CONFIG += \
 
 AB_OTA_UPDATER := true
 
+# Dynamic partitions (launch-style super, not retrofit)
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+
+# Lineage addon.d needs writable kernel dm-snapshot targets in postinstall.
+# vabc_features.mk selects snapuserd even with compression set to none.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch.mk)
+
+PRODUCT_PACKAGES += android.hardware.fastboot-service.example_recovery
+
 # AAPT
 PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 
@@ -22,6 +68,27 @@ TARGET_AUDIO_MAINLINE_UCM_PROFILES := xiaomi-tissot
 
 # Bluetooth
 PRODUCT_VENDOR_PROPERTIES += bluetooth.le.disable_apcf_extended_features=0
+
+# Adreno 506 has no EXT_multisampled_render_to_texture in Mesa, so a 4x MSAA
+# window costs a full multisampled render and resolve per frame. Do not offer
+# such configs: Flutter Impeller then falls back to one sample.
+PRODUCT_VENDOR_PROPERTIES += vendor.mesa.egl.max.samples=0
+# The same for off-screen layers: Impeller uses 4x ones when this is 4 or more.
+PRODUCT_VENDOR_PROPERTIES += vendor.mesa.gles.max.samples=1
+
+# Submit GPU work from a thread in the driver, so GL threads of a process do
+# not wait for each other's submit ioctl.
+PRODUCT_VENDOR_PROPERTIES += vendor.mesa.msm.threaded_submit=1
+
+# Compile apps in the background on two cores only: on all eight, the screen
+# drops frames while it runs.
+PRODUCT_SYSTEM_PROPERTIES += \
+    dalvik.vm.background-dex2oat-cpu-set=0,1 \
+    dalvik.vm.background-dex2oat-threads=2
+
+# The display controller cannot scale. Without this, one scaled layer fails the
+# whole test commit and every layer falls back to the GPU.
+PRODUCT_VENDOR_PROPERTIES += vendor.hwc.drm.scale_with_gpu=1
 
 # Boot animation
 TARGET_SCREEN_HEIGHT := 1920

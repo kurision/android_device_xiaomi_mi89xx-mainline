@@ -9,3 +9,16 @@ vendor.ts_vkeys.back.x=800
 vendor.ts_vkeys.back.y=2040
 vendor.ts_vkeys.back.key_code=158
 vendor.ts_vkeys.names=menu,home,back
+
+# Camera lenses: 26 mm and 50 mm equivalent rear, front
+vendor.camera.device.ov12a10.focal_length_um=3850
+vendor.camera.device.ov12a10.pixel_size_nm=1250
+vendor.camera.device.ov13880.focal_length_um=5920
+vendor.camera.device.ov13880.pixel_size_nm=1000
+vendor.camera.device.s5k5e8yx.pixel_size_nm=1120
+# Focus motor positions, from the factory calibration (infinity 201 / 282,
+# macro 735 / 770) with some margin.
+vendor.camera.device.ov12a10.focus_far=160
+vendor.camera.device.ov12a10.focus_near=780
+vendor.camera.device.ov13880.focus_far=240
+vendor.camera.device.ov13880.focus_near=810
