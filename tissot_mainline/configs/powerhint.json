@@ -13,9 +13,18 @@
             "Name": "CPUMinFreq",
             "Path": "/sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq",
             "Values": [
-                "2016000",
+                "2112000",
                 "1420800",
                 "0"
+            ],
+            "ResetOnInit": true
+        },
+        {
+            "Name": "CPUMaxFreq",
+            "Path": "/sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq",
+            "Values": [
+                "1228800",
+                "2112000"
             ],
             "ResetOnInit": true
         },
@@ -25,9 +34,19 @@
             "Values": [
                 "650000000",
                 "510000000",
-                "0"
+                "400000000"
             ],
             "ResetOnInit": true
+        },
+        {
+            "Name": "CPUIdleLatency",
+            "Path": "/dev/cpu_dma_latency",
+            "Values": [
+                "c8",
+                "-1"
+            ],
+            "ResetOnInit": false,
+            "HoldFd": true
         }
     ],
     "Actions": [
@@ -36,6 +55,12 @@
             "Node": "DoubleTapToWakeEnable",
             "Duration": 0,
             "Value": "1"
+        },
+        {
+            "PowerHint": "DISPLAY_INACTIVE",
+            "Node": "CPUMaxFreq",
+            "Duration": 0,
+            "Value": "1228800"
         },
         {
             "PowerHint": "INTERACTION",
@@ -53,13 +78,19 @@
             "PowerHint": "LAUNCH",
             "Node": "CPUMinFreq",
             "Duration": 2000,
-            "Value": "2016000"
+            "Value": "2112000"
         },
         {
             "PowerHint": "LAUNCH",
             "Node": "GPUMinFreq",
             "Duration": 2000,
             "Value": "650000000"
+        },
+        {
+            "PowerHint": "LAUNCH",
+            "Node": "CPUIdleLatency",
+            "Duration": 2000,
+            "Value": "c8"
         }
     ]
 }

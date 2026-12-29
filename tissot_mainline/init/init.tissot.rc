@@ -11,9 +11,16 @@ on post-fs
     # Let the sensors HAL create its IIO timer trigger.
     chown system system /config/iio/triggers/hrtimer
 
+# The stock 50 ms puts the storage controller to sleep in every short pause, and
+# waking it costs the next read about 15 ms. It still sleeps when idle.
+on fs
+    write /sys/devices/platform/soc@0/7824900.mmc/power/autosuspend_delay_ms 1000
+
 on property:sys.boot_completed=1
     write /dev/cpuset/background/cpus 0-3
     write /proc/sys/vm/swappiness 100
+    # Swap is compressed memory: reading eight pages at a time only costs work.
+    write /proc/sys/vm/page-cluster 0
     # Restart when a task is stuck for two minutes (init.rc sets the timeout to 0).
     write /proc/sys/kernel/hung_task_timeout_secs 120
     write /proc/sys/kernel/hung_task_panic 1
@@ -26,3 +33,27 @@ service watchdogd /system/bin/watchdogd 10 20
 
 on property:sys.boot_completed=1 && property:persist.vendor.tissot.watchdog=1
     start watchdogd
+
+# Start Android at the top CPU clock, for at most 60 seconds. The timer sets both
+# governors itself, so the clock is released even when init is stuck.
+service vendor.boot-clock-timer /vendor/bin/sh -c "echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor; /vendor/bin/sleep 60; echo schedutil > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor"
+    user root
+    group root
+    seclabel u:r:vendor_boot_clock:s0
+    disabled
+    oneshot
+
+on early-init
+    start vendor.boot-clock-timer
+
+on property:sys.boot_completed=1
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
+    stop vendor.boot-clock-timer
+
+# Speed the CPU up quickly, but keep a speed for 10 ms before slowing down:
+# otherwise it drops between two frames. Changing the governor resets these, so
+# they are set when the timer above has ended.
+on property:init.svc.vendor.boot-clock-timer=stopped
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_governor schedutil
+    write /sys/devices/system/cpu/cpufreq/schedutil/rate_limit_us 1000
+    write /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us 10000
