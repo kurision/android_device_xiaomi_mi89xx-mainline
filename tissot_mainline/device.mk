@@ -18,6 +18,7 @@ PRODUCT_PACKAGES += \
     TissotApertureOverlay \
     TissotAutoBrightnessOverlay \
     TissotDoubleTapOverlay \
+    TissotHapticsOverlay \
     TissotPowerProfileOverlay \
     TissotWallpaperOverlay
 
