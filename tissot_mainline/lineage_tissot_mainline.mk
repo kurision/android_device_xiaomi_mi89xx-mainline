@@ -18,3 +18,16 @@ PRODUCT_DEVICE := tissot_mainline
 PRODUCT_BRAND := Xiaomi
 PRODUCT_MANUFACTURER := Xiaomi
 PRODUCT_MODEL := Mi A1
+
+# Build fingerprint of the stock ROM and the names that go with it, as on the
+# other LineageOS builds for tissot. ro.lineage.device stays tissot_mainline.
+PRODUCT_SYSTEM_DEVICE := tissot
+PRODUCT_SYSTEM_NAME := lineage_tissot
+PRODUCT_GMS_CLIENTID_BASE := android-xiaomi
+
+PRODUCT_BUILD_PROP_OVERRIDES += \
+    BuildDesc="tissot-user 8.0.0 OPR1.170623.026 8.1.10 release-keys" \
+    BuildFlavor=lineage_tissot-userdebug \
+    DeviceName=tissot \
+    DeviceProduct=lineage_tissot \
+    BuildFingerprint=xiaomi/tissot/tissot_sprout:8.0.0/OPR1.170623.026/8.1.10:user/release-keys
