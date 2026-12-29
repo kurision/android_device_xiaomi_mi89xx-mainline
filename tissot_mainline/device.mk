@@ -81,6 +81,17 @@ PRODUCT_VENDOR_PROPERTIES += vendor.mesa.gles.max.samples=1
 # not wait for each other's submit ioctl.
 PRODUCT_VENDOR_PROPERTIES += vendor.mesa.msm.threaded_submit=1
 
+# Vulkan for the apps that ask for it, see vulkan/README.md. The screen and the
+# apps drawn by Android stay on OpenGL.
+PRODUCT_PACKAGES += vulkan.freedreno
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.vulkan.level-0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.level.xml \
+    frameworks/native/data/etc/android.hardware.vulkan.version-1_1.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.vulkan.version.xml
+PRODUCT_VENDOR_PROPERTIES += \
+    debug.renderengine.backend=skiaglthreaded \
+    ro.hardware.vulkan=freedreno
+TARGET_USES_VULKAN := false
+
 # Compile apps in the background on two cores only: on all eight, the screen
 # drops frames while it runs.
 PRODUCT_SYSTEM_PROPERTIES += \

@@ -11,3 +11,17 @@ prebuilt_etc {
     src: "configs/powerhint.json",
     vendor: true,
 }
+
+// See vulkan/README.md
+cc_prebuilt_library_shared {
+    name: "vulkan.freedreno",
+    srcs: ["vulkan/vulkan.freedreno.so"],
+    relative_install_path: "hw",
+    compile_multilib: "64",
+    vendor: true,
+    strip: {
+        none: true,
+    },
+    // Links to libdrm_upstream and libui, as the Mesa OpenGL driver does
+    check_elf_files: false,
+}
