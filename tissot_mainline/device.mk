@@ -69,7 +69,11 @@ PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 TARGET_AUDIO_MAINLINE_UCM_PROFILES := xiaomi-tissot
 
 # Bluetooth
+PRODUCT_PACKAGES += android.hardware.bluetooth_le.prebuilt.xml
 PRODUCT_VENDOR_PROPERTIES += bluetooth.le.disable_apcf_extended_features=0
+
+# Camera
+PRODUCT_PACKAGES += android.hardware.camera.flash-autofocus.prebuilt.xml
 
 # Adreno 506 has no EXT_multisampled_render_to_texture in Mesa, so a 4x MSAA
 # window costs a full multisampled render and resolve per frame. Do not offer
@@ -133,6 +137,11 @@ PRODUCT_COPY_FILES += \
 
 PRODUCT_PACKAGES += \
     all_symlink_firmware_tissot
+
+# GNSS, by the modem
+PRODUCT_PACKAGES += \
+    android.hardware.gnss-service.qmi-loc \
+    android.hardware.location.gps.prebuilt.xml
 
 # Init
 PRODUCT_PACKAGES += \
