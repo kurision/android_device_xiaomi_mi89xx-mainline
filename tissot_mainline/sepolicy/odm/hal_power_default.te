@@ -1,0 +1,6 @@
+# Double tap to wake
+allow hal_power_default vendor_proc_touchscreen:dir search;
+allow hal_power_default vendor_proc_touchscreen:file rw_file_perms;
+
+# CPU idle latency limit while an app starts
+allow hal_power_default vendor_latency_device:chr_file rw_file_perms;

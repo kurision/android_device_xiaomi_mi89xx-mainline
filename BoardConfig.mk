@@ -32,9 +32,11 @@ BOARD_KERNEL_CMDLINE += \
     lk2nd.pass-ramoops
 endif
 
+# Tested enforcing on Tissot only
+ifneq ($(TARGET_DEVICE),tissot_mainline)
 BOARD_KERNEL_CMDLINE += \
-    androidboot.selinux=permissive \
-    audit=0
+    androidboot.selinux=permissive
+endif
 
 # Filesystem
 TARGET_USERIMAGES_USE_F2FS := true
