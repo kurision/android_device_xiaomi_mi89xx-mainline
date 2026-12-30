@@ -118,6 +118,20 @@ PRODUCT_SYSTEM_PROPERTIES += ro.ui.gralloc5_mapper_suffix=minigbm_upstream
 # whole test commit and every layer falls back to the GPU.
 PRODUCT_VENDOR_PROPERTIES += vendor.hwc.drm.scale_with_gpu=1
 
+# Time for apps and for SurfaceFlinger to finish a frame, in ns. The default is
+# 16.7 ms and 15.7 ms. Usually SurfaceFlinger needs less, so apps get 20.5 ms; it
+# keeps more while windows open ("early") or the GPU composes ("earlyGl"). Late
+# frames of the app drawer fall from 6.6 % to 2.9 %. Keep each sum below two
+# refreshes (33.3 ms), more can add a frame of delay.
+PRODUCT_VENDOR_PROPERTIES += \
+    debug.sf.use_phase_offsets_as_durations=1 \
+    debug.sf.late.sf.duration=10500000 \
+    debug.sf.late.app.duration=20500000 \
+    debug.sf.early.sf.duration=16000000 \
+    debug.sf.early.app.duration=16500000 \
+    debug.sf.earlyGl.sf.duration=13500000 \
+    debug.sf.earlyGl.app.duration=19000000
+
 # Boot animation
 TARGET_SCREEN_HEIGHT := 1920
 TARGET_SCREEN_WIDTH := 1080
