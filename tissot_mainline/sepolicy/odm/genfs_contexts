@@ -9,6 +9,8 @@ genfscon sysfs /devices/platform/soc@0/200f000.spmi/spmi-0/0-02/200f000.spmi:pmi
 genfscon sysfs /firmware/devicetree/base/soc@0/spmi@200f000/pmic@0/adc@3100	u:object_r:vendor_sysfs_iio:s0
 genfscon sysfs /firmware/devicetree/base/soc@0/spmi@200f000/pmic@2/adc@3100	u:object_r:vendor_sysfs_iio:s0
 genfscon sysfs /firmware/devicetree/base/i2c-sensors	u:object_r:vendor_sysfs_iio:s0
+genfscon sysfs /devices/platform/thermal-sensor-case	u:object_r:vendor_sysfs_iio:s0
+genfscon sysfs /firmware/devicetree/base/thermal-sensor-case	u:object_r:vendor_sysfs_iio:s0
 genfscon sysfs /devices/trigger			u:object_r:vendor_sysfs_iio:s0
 
 # Touchscreen

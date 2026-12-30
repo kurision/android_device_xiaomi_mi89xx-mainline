@@ -108,6 +108,18 @@
             ]
         },
         {
+            "Name": "case-thermal",
+            "Type": "SKIN",
+            "Throttling": [
+                {
+                    "Type": "Hot",
+                    "Light": 43,
+                    "Moderate": 46,
+                    "Severe": 50
+                }
+            ]
+        },
+        {
             "Name": "qcom-battery",
             "Type": "BATTERY"
         }
